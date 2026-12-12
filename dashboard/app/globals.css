@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- design tokens ---------- */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.002 260);
+  --foreground: oklch(0.2 0.01 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.01 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.01 265);
+  --primary: oklch(0.55 0.2 268);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.004 265);
+  --secondary-foreground: oklch(0.25 0.01 265);
+  --muted: oklch(0.955 0.004 265);
+  --muted-foreground: oklch(0.5 0.015 265);
+  --accent: oklch(0.945 0.006 265);
+  --accent-foreground: oklch(0.22 0.01 265);
+  --destructive: oklch(0.58 0.21 25);
+  --border: oklch(0.91 0.005 265);
+  --input: oklch(0.89 0.006 265);
+  --ring: oklch(0.55 0.2 268);
+  --sidebar: oklch(0.97 0.003 265);
+
+  /* status: meaning, never decoration */
+  --critical: oklch(0.58 0.21 25);
+  --warning: oklch(0.68 0.16 65);
+  --info: oklch(0.56 0.15 245);
+  --success: oklch(0.58 0.15 155);
+  --pending: oklch(0.6 0.01 265);
+
+  /* charts (validated categorical slots 1 & 3) */
+  --chart-1: #2a78d6;
+  --chart-2: #1baf7a;
+  --chart-grid: oklch(0.92 0.004 265);
+}
+
+.dark {
+  --background: oklch(0.145 0.004 270);
+  --foreground: oklch(0.95 0.004 265);
+  --card: oklch(0.175 0.005 270);
+  --card-foreground: oklch(0.95 0.004 265);
+  --popover: oklch(0.19 0.006 270);
+  --popover-foreground: oklch(0.95 0.004 265);
+  --primary: oklch(0.66 0.17 268);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.225 0.006 270);
+  --secondary-foreground: oklch(0.93 0.004 265);
+  --muted: oklch(0.215 0.006 270);
+  --muted-foreground: oklch(0.66 0.012 265);
+  --accent: oklch(0.235 0.008 270);
+  --accent-foreground: oklch(0.96 0.004 265);
+  --destructive: oklch(0.64 0.2 25);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 11%);
+  --ring: oklch(0.66 0.17 268);
+  --sidebar: oklch(0.155 0.004 270);
+
+  --critical: oklch(0.66 0.2 25);
+  --warning: oklch(0.78 0.15 75);
+  --info: oklch(0.7 0.13 245);
+  --success: oklch(0.72 0.15 155);
+  --pending: oklch(0.55 0.01 265);
+
+  --chart-1: #3987e5;
+  --chart-2: #199e70;
+  --chart-grid: oklch(1 0 0 / 6%);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-critical: var(--critical);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-pending: var(--pending);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-dash: dash 1s linear infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -12; }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent); }
+    70% { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+}
+
+@layer components {
+  .text-shimmer {
+    background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  /* markdown */
+  .prose-md {
+    @apply text-sm leading-relaxed text-foreground/90;
+  }
+  .prose-md h1 { @apply mt-5 mb-3 text-lg font-semibold text-foreground first:mt-0; }
+  .prose-md h2 { @apply mt-5 mb-2 text-base font-semibold text-foreground first:mt-0; }
+  .prose-md h3 { @apply mt-4 mb-2 text-sm font-semibold text-foreground first:mt-0; }
+  .prose-md p { @apply my-2 first:mt-0 last:mb-0; }
+  .prose-md ul { @apply my-2 list-disc space-y-1 pl-5; }
+  .prose-md ol { @apply my-2 list-decimal space-y-1 pl-5; }
+  .prose-md a { @apply text-primary underline-offset-2 hover:underline; }
+  .prose-md strong { @apply font-semibold text-foreground; }
+  .prose-md code { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]; }
+  .prose-md pre { @apply my-3 overflow-x-auto rounded-md border bg-muted/50 p-3 text-xs scrollbar-thin; }
+  .prose-md pre code { @apply bg-transparent p-0; }
+  .prose-md blockquote { @apply my-3 border-l-2 pl-3 text-muted-foreground; }
+  .prose-md table { @apply my-3 w-full text-xs; }
+  .prose-md th { @apply border-b px-2 py-1.5 text-left font-medium text-muted-foreground; }
+  .prose-md td { @apply border-b px-2 py-1.5; }
+  .prose-md hr { @apply my-4; }
+}

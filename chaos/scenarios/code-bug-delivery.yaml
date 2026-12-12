@@ -1,0 +1,11 @@
+name: code-bug-delivery
+title: "Code bug: ValueError on a delivery estimate with a timestamp"
+description: >
+  A partner integration sends ship_date as a full timestamp (2026-11-02T10:30:00). parse_ship_date only accepts YYYY-MM-DD (demo-target/api/app.py): ValueError: unconverted data remains, returning 500. Needs a code fix: accept ISO timestamps.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py (delivery_estimate / parse_ship_date)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/delivery-estimate?ship_date=2026-11-02T10:30:00", rps: 8, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR

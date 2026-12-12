@@ -1,0 +1,12 @@
+# Demo overlay: adds the bundled demo shop's project profile and chaos scenarios to a LITE install.
+# Run from a checkout of this repository:  `make lite-demo`  (builds from the checkout), or
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.demo.yml up -d
+#   docker compose -f demo-target/docker-compose.yml up -d --build      # the demo shop itself
+#
+# A normal install does not need this: it starts with no projects and no chaos scenarios.
+services:
+  autoops:
+    volumes:
+      - ../projects:/app/projects:ro
+      - ../chaos/scenarios:/app/chaos/scenarios:ro

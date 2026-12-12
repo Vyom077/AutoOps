@@ -1,0 +1,22 @@
+name: pg-conn-exhaust
+title: Postgres connection exhaustion
+description: >
+  The finance team runs a burst of order exports. /orders/export opens a dedicated Postgres
+  connection per export and keeps it in a registry that is never pruned, so the connections stay
+  open (idle, application_name=shop-export) until Postgres approaches max_connections (30).
+project: demo-target
+expected_alerts: [PostgresConnectionsHigh]
+expected_fix: kill_idle_pg_connections   # target: postgres, params: {idle_seconds: 20}
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/orders/export?limit=10", rps: 4, seconds: 6 }
+recover:
+  - type: exec
+    service: postgres
+    cmd:
+      - psql
+      - -U
+      - shop
+      - -d
+      - shop
+      - -c
+      - SELECT count(pg_terminate_backend(pid)) AS terminated FROM pg_stat_activity WHERE application_name = 'shop-export'

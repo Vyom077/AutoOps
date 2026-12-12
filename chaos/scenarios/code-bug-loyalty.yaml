@@ -1,0 +1,11 @@
+name: code-bug-loyalty
+title: "Code bug: IndexError for customers with 300+ points"
+description: >
+  The loyalty tier is LOYALTY_TIERS[points // 100] but there are only three tiers, so any customer with 300 or more points raises IndexError (demo-target/api/app.py, loyalty_tier) and gets a 500. Needs a code fix: cap the index at the top tier.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py (customer_loyalty / loyalty_tier)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/customers/7/loyalty?points=450", rps: 8, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR

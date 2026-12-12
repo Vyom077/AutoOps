@@ -1,0 +1,14 @@
+name: api-memory-leak
+title: API memory leak
+description: >
+  GET /recommendations memoizes a 1 MB candidate buffer per request in an unbounded module-level
+  dict keyed by request id, so memory only grows. A burst of traffic pushes the api container
+  above 90% of its 256 MiB limit; left alone it would be OOM-killed.
+project: demo-target
+expected_alerts: [ContainerMemoryHigh]
+expected_fix: restart_container   # target: api (frees the leaked memory; follow-up PR to bound the cache)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/recommendations?user_id=7", rps: 10, seconds: 18 }
+recover:
+  - { type: stop_container, service: api }
+  - { type: start_container, service: api }

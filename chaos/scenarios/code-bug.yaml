@@ -1,0 +1,13 @@
+name: code-bug
+title: "Code bug: ZeroDivisionError on empty carts"
+description: >
+  A campaign brings in new users whose carts are still empty. GET /carts/{id}/summary divides the
+  cart total by the number of items, so every empty cart raises ZeroDivisionError
+  (demo-target/api/app.py, cart_summary) and returns 500. Needs a code fix: guard item_count == 0.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py cart_summary
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/carts/3/summary", rps: 6, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR

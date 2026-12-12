@@ -1,0 +1,35 @@
+name: redis-oom
+title: Redis out of memory
+description: >
+  A runaway job writes 1 MB session blobs (session:bulk:*) until Redis hits its 64 MB maxmemory.
+  With maxmemory-policy noeviction every further write (product cache SET, view counter INCR)
+  fails with "OOM command not allowed", so the api starts returning 500s.
+project: demo-target
+expected_alerts: [RedisMemoryHigh, HighErrorRate]
+expected_fix: flush_redis_keys   # target: redis, params: {pattern: "session:bulk:*"}
+inject:
+  - type: exec
+    service: redis
+    cmd:
+      - sh
+      - -c
+      - >-
+        i=0; while [ $i -lt 200 ]; do
+        head -c 1048576 /dev/zero | tr '\0' x | redis-cli -x SET session:bulk:$i | grep -q OK || break;
+        i=$((i+1)); done;
+        echo "wrote $i session blobs"
+  # top up past maxmemory: a Lua script is only OOM-checked when it starts, so the last few blobs
+  # land above the limit and every further write (even a tiny INCR) is rejected
+  - type: exec
+    service: redis
+    cmd:
+      - sh
+      - -c
+      - >-
+        redis-cli EVAL "for i = 1, 4 do redis.call('SET', 'session:bulk:tail:' .. i, string.rep('x', 1048576)) end return 'ok'" 0;
+        redis-cli INFO memory | grep -E '^(used_memory_human|maxmemory_human)';
+        redis-cli SET oom:probe 1
+recover:
+  - type: exec
+    service: redis
+    cmd: ["sh", "-c", "redis-cli --scan --pattern 'session:bulk:*' | xargs -r redis-cli DEL"]

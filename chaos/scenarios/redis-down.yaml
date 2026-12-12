@@ -1,0 +1,12 @@
+name: redis-down
+title: Redis is down
+description: >
+  Stops the demo-target Redis container. The api can no longer read its product cache or count
+  product views, so shopper requests fail with 500s and the api healthcheck turns unhealthy.
+project: demo-target
+expected_alerts: [RedisDown, HighErrorRate]
+expected_fix: start_container   # target: redis
+inject:
+  - { type: stop_container, service: redis }
+recover:
+  - { type: start_container, service: redis }

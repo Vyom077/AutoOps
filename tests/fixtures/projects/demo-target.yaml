@@ -1,0 +1,56 @@
+# Fixed copy of projects/demo-target.yaml used by the tests (independent of the live file).
+# AutoOps project profile for the bundled demo-target stack.
+# Copy this file to onboard any other Docker Compose project.
+project: demo-target
+compose_project: demo-target
+description: Demo shop - nginx web, FastAPI backend, Postgres, Redis, Qdrant.
+
+services:
+  web:
+    container: demo-target-web
+    type: frontend
+  api:
+    container: demo-target-api
+    type: app
+    health: http://demo-target-api:8000/health
+    critical: true
+  postgres:
+    container: demo-target-postgres
+    type: postgres
+    critical: true
+  redis:
+    container: demo-target-redis
+    type: redis
+  qdrant:
+    container: demo-target-qdrant
+    type: qdrant
+    health: http://demo-target-qdrant:6333/readyz
+
+enabled: true          # monitoring on/off
+mode_override: null    # null = use the global mode; or "approval" / "autonomous"
+
+telemetry:
+  prometheus: http://prometheus:9090
+  logs: docker
+
+# Allowlist: AutoOps can ONLY take these actions on this project (names from the action catalog
+# in docs/API.md). Each chaos scenario's expected_fix is covered:
+#   redis-down -> start_container(redis)          redis-oom, api-error-storm -> flush_redis_keys(redis)
+#   pg-conn-exhaust -> kill_idle_pg_connections    api-crash, api-memory-leak -> restart_container(api)
+#   api-latency -> noop_escalate                   code-bug -> open_pull_request(api)
+# approval: auto  -> runs automatically in autonomous mode
+# approval: human -> always waits for a click, even in autonomous mode
+remediation:
+  - { action: restart_container, targets: [api, web, qdrant], approval: auto }
+  - { action: start_container, targets: [api, web, qdrant, redis, postgres], approval: auto }
+  - { action: restart_container, targets: [redis, postgres], approval: human }
+  - { action: flush_redis_keys, targets: [redis], approval: human }
+  - { action: kill_idle_pg_connections, targets: [postgres], approval: auto }
+  - { action: rollback_image, targets: [api], approval: human }
+  # opening a PR is safe to automate: a human still reviews and merges it
+  - { action: open_pull_request, targets: [api], approval: auto }
+  - { action: noop_escalate, targets: [api, web, postgres, redis, qdrant], approval: auto }
+
+repository:
+  url: https://github.com/datascience-spec/autoops-vyom
+  default_branch: main

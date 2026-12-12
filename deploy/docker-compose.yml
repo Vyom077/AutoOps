@@ -1,0 +1,35 @@
+# AutoOps, lite install: one container (API + dashboard), one volume, no edits to your own projects.
+#   docker compose up -d        (install.sh does this for you)
+# Everything is configured through ./.env (see .env.example); nothing here needs editing.
+name: autoops
+
+services:
+  autoops:
+    image: ${AUTOOPS_IMAGE_REPO:-ghcr.io/vyom077/autoops}:${AUTOOPS_VERSION:-latest}
+    container_name: autoops
+    # Every AUTOOPS_* variable in .env reaches the container; the few below are derived defaults.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUTOOPS_DATA_DIR: /data
+      # used for the links AutoOps puts in notifications
+      AUTOOPS_DASHBOARD_URL: ${AUTOOPS_DASHBOARD_URL:-http://localhost:${AUTOOPS_API_PORT:-8000}}
+    volumes:
+      - autoops-data:/data
+      # Needed to watch events, read logs and run allowlisted fixes. Anyone who can reach this
+      # container can control Docker, hence the login and the loopback-only port below.
+      - ${AUTOOPS_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    ports:
+      - "${AUTOOPS_BIND:-127.0.0.1}:${AUTOOPS_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  autoops-data:
+    name: autoops-data

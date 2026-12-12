@@ -1,0 +1,16 @@
+name: api-error-storm
+title: API 5xx storm from a corrupted cache entry
+description: >
+  A crashed writer left a truncated JSON document in the Redis key products:all. GET /products
+  trusts the cache blindly and json.loads() it, so every product-list request (shopper traffic plus
+  a marketing-email traffic spike) fails with JSONDecodeError -> 500 until the key is removed.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: flush_redis_keys   # target: redis, params: {pattern: "products:*"}
+inject:
+  - type: exec
+    service: redis
+    cmd: ["redis-cli", "SET", "products:all", "[{\"id\": 1, \"name\": \"keyboard\", \"pri"]
+  - { type: http_load, url: "http://demo-target-api:8000/products", rps: 10, seconds: 45 }
+recover:
+  - { type: exec, service: redis, cmd: ["redis-cli", "DEL", "products:all"] }

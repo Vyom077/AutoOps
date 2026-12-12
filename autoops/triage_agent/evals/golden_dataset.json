@@ -1,0 +1,561 @@
+{
+  "profile": {
+    "project": "demo-target",
+    "services": {
+      "web": {
+        "container": "demo-target-web",
+        "type": "frontend"
+      },
+      "api": {
+        "container": "demo-target-api",
+        "type": "app"
+      },
+      "postgres": {
+        "container": "demo-target-postgres",
+        "type": "postgres"
+      },
+      "redis": {
+        "container": "demo-target-redis",
+        "type": "redis"
+      },
+      "qdrant": {
+        "container": "demo-target-qdrant",
+        "type": "qdrant"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "api-crash",
+      "scenario": "api-crash",
+      "incident": {
+        "alert_name": "ServiceDown",
+        "service": "api"
+      },
+      "evidence": "Alert: ServiceDown (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\nweb: connect() failed (111: Connection refused) while connecting to upstream, 502\n\n## metrics\nscrape target up = 0 (abnormal)\n\n## changes\ndemo-target-api is exited (exit code 137), events: kill, die",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "The api container was killed and is not running (exit code 137).",
+            "explanation": "`demo-target-api is exited (exit code 137)` after a kill event, so the web container gets `Connection refused` from upstream.",
+            "confidence": 0.9,
+            "category": "crash",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "crash",
+        "service": "api",
+        "keywords": [
+          [
+            "137",
+            "killed",
+            "exited"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "api-error-storm",
+      "scenario": "api-error-storm",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: json.decoder.JSONDecodeError: Unterminated string, json.loads(cached) for products:all; GET /products 500\n\n## metrics\n5xx error ratio = 0.62 (abnormal)",
+      "replay": [
+        {
+          "tool_request": {
+            "name": "get_logs",
+            "service": "api",
+            "query": "JSONDecodeError",
+            "lines": null
+          },
+          "rca": null
+        },
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "A truncated JSON document cached in Redis under products:all makes every product list request fail.",
+            "explanation": "The api logs show `JSONDecodeError: Unterminated string` while decoding the cached value of `products:all`, so GET /products returns 500.",
+            "confidence": 0.9,
+            "category": "data_corruption",
+            "affected_services": [
+              "redis"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "data_corruption",
+        "service": "redis",
+        "keywords": [
+          [
+            "products:all",
+            "cache"
+          ],
+          [
+            "JSONDecodeError",
+            "truncated",
+            "corrupt"
+          ]
+        ]
+      },
+      "fixtures": {
+        "logs": {
+          "demo-target-api": [
+            "ERROR json.decoder.JSONDecodeError: Unterminated string (products:all cached value)",
+            "GET /products 500"
+          ]
+        }
+      }
+    },
+    {
+      "id": "api-latency",
+      "scenario": "api-latency",
+      "incident": {
+        "alert_name": "HighLatency",
+        "service": "api"
+      },
+      "evidence": "Alert: HighLatency (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: GET /reports/sales?days=30 200 1612ms; QueuePool limit reached, waiting for connection\n\n## metrics\np95 latency (s) = 1.7 (abnormal); slowest route /reports/sales; CPU and memory normal",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "The slow /reports/sales query saturates the api's Postgres pool and raises latency for every route.",
+            "explanation": "p95 latency is 1.7 s, the slowest route is `/reports/sales` and the logs show `QueuePool limit reached`.",
+            "confidence": 0.75,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "/reports/sales"
+          ],
+          [
+            "slow",
+            "latency"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "api-memory-leak",
+      "scenario": "api-memory-leak",
+      "incident": {
+        "alert_name": "ContainerMemoryHigh",
+        "service": "api"
+      },
+      "evidence": "Alert: ContainerMemoryHigh (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: GET /recommendations?user_id=7 200, many requests\n\n## metrics\ncontainer memory (working set) = 243 MB of 256 MiB limit (abnormal), growing with every /recommendations request",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "The api leaks memory on /recommendations and is close to its container limit.",
+            "explanation": "Memory working set is 243 MB of the 256 MiB limit and grows with every `/recommendations` request.",
+            "confidence": 0.8,
+            "category": "resource_exhaustion",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "resource_exhaustion",
+        "service": "api",
+        "keywords": [
+          [
+            "memory"
+          ],
+          [
+            "/recommendations",
+            "leak"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "code-bug",
+      "scenario": "code-bug",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in cart_summary ZeroDivisionError: division by zero; GET /carts/3/summary 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": {
+            "name": "get_logs",
+            "service": "api",
+            "query": "ZeroDivisionError",
+            "lines": null
+          },
+          "rca": null
+        },
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "Empty carts make cart_summary divide by zero.",
+            "explanation": "Traceback in `cart_summary`: `ZeroDivisionError: division by zero` on `/carts/3/summary`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "cart_summary",
+            "ZeroDivisionError"
+          ]
+        ]
+      },
+      "fixtures": {
+        "logs": {
+          "demo-target-api": [
+            "Traceback (most recent call last): in cart_summary",
+            "ZeroDivisionError: division by zero GET /carts/3/summary 500"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code-bug-checkout",
+      "scenario": "code-bug-checkout",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in shipping_cost TypeError: '>' not supported between instances of 'str' and 'int'; GET /checkout/preview 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "shipping_cost compares the qty string with a number (TypeError).",
+            "explanation": "Traceback in `shipping_cost`: `TypeError: '>' not supported between instances of 'str' and 'int'` on `/checkout/preview`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "shipping_cost",
+            "TypeError"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "code-bug-delivery",
+      "scenario": "code-bug-delivery",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in parse_ship_date ValueError: unconverted data remains: T10:30:00; GET /delivery-estimate 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "parse_ship_date rejects ship_date timestamps with a ValueError.",
+            "explanation": "Traceback in `parse_ship_date`: `ValueError: unconverted data remains: T10:30:00` on `/delivery-estimate`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "parse_ship_date",
+            "ValueError"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "code-bug-loyalty",
+      "scenario": "code-bug-loyalty",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in loyalty_tier IndexError: tuple index out of range; GET /customers/7/loyalty 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "loyalty_tier indexes past the last tier for 300+ points.",
+            "explanation": "Traceback in `loyalty_tier`: `IndexError: tuple index out of range` on `/customers/7/loyalty`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "loyalty_tier",
+            "IndexError"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "code-bug-order",
+      "scenario": "code-bug-order",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in order_view TypeError: 'NoneType' object is not subscriptable; GET /orders/999999 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "order_view indexes a missing order row instead of returning 404.",
+            "explanation": "Traceback in `order_view`: `TypeError: 'NoneType' object is not subscriptable` on `/orders/999999`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "order_view",
+            "TypeError"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "code-bug-search",
+      "scenario": "code-bug-search",
+      "incident": {
+        "alert_name": "HighErrorRate",
+        "service": "api"
+      },
+      "evidence": "Alert: HighErrorRate (severity critical, source alertmanager)\n\nProject: demo-target / service: api\n\n## logs\napi: Traceback (most recent call last): File app.py in parse_min_price KeyError: 'min_price'; GET /products/search 500\n\n## metrics\n5xx error ratio = 0.55 (abnormal)",
+      "replay": [
+        {
+          "tool_request": {
+            "name": "get_logs",
+            "service": "api",
+            "query": "KeyError",
+            "lines": null
+          },
+          "rca": null
+        },
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "parse_min_price requires the optional min_price parameter and raises KeyError.",
+            "explanation": "Traceback in `parse_min_price`: `KeyError: 'min_price'` on `/products/search`.",
+            "confidence": 0.9,
+            "category": "code_bug",
+            "affected_services": [
+              "api"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "code_bug",
+        "service": "api",
+        "keywords": [
+          [
+            "parse_min_price",
+            "KeyError"
+          ]
+        ]
+      },
+      "fixtures": {
+        "logs": {
+          "demo-target-api": [
+            "Traceback (most recent call last): in parse_min_price",
+            "KeyError: 'min_price' GET /products/search 500"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg-conn-exhaust",
+      "scenario": "pg-conn-exhaust",
+      "incident": {
+        "alert_name": "PostgresConnectionsHigh",
+        "service": "postgres"
+      },
+      "evidence": "Alert: PostgresConnectionsHigh (severity critical, source alertmanager)\n\nProject: demo-target / service: postgres\n\n## logs\napi: FATAL sorry, too many clients already\n\n## metrics\npostgres connections / max_connections = 0.9 (abnormal)",
+      "replay": [
+        {
+          "tool_request": {
+            "name": "inspect_datastore",
+            "service": "postgres",
+            "query": null,
+            "lines": null
+          },
+          "rca": null
+        },
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "Idle shop-export connections that are never closed are exhausting Postgres max_connections.",
+            "explanation": "Postgres shows mostly idle `shop-export` sessions near max_connections, and the api logs `too many clients already`.",
+            "confidence": 0.9,
+            "category": "resource_exhaustion",
+            "affected_services": [
+              "postgres"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "resource_exhaustion",
+        "service": "postgres",
+        "keywords": [
+          [
+            "connection"
+          ],
+          [
+            "idle",
+            "shop-export"
+          ]
+        ]
+      },
+      "fixtures": {
+        "exec": {
+          "demo-target-postgres": {
+            "pg_stat_activity": "idle|shop-export|24|40|90\nactive|shop-api|3|0|1\n",
+            "max_connections": "30\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "redis-down",
+      "scenario": "redis-down",
+      "incident": {
+        "alert_name": "RedisDown",
+        "service": "redis"
+      },
+      "evidence": "Alert: RedisDown (severity critical, source alertmanager)\n\nProject: demo-target / service: redis\n\n## logs\napi: redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused\n\n## metrics\nredis up = 0 (abnormal)\n\n## changes\ndemo-target-redis is exited (exit code 0)",
+      "replay": [
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "Redis is stopped, so the api cannot connect to it and requests fail.",
+            "explanation": "`demo-target-redis is exited` and the api logs `Error 111 connecting to redis:6379`.",
+            "confidence": 0.9,
+            "category": "dependency_down",
+            "affected_services": [
+              "redis"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "dependency_down",
+        "service": "redis",
+        "keywords": [
+          [
+            "redis"
+          ],
+          [
+            "stopped",
+            "exited",
+            "down"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "redis-oom",
+      "scenario": "redis-oom",
+      "incident": {
+        "alert_name": "RedisMemoryHigh",
+        "service": "redis"
+      },
+      "evidence": "Alert: RedisMemoryHigh (severity critical, source alertmanager)\n\nProject: demo-target / service: redis\n\n## logs\napi: OOM command not allowed when used memory > 'maxmemory'\n\n## metrics\nredis memory used / maxmemory = 1.01 (abnormal)",
+      "replay": [
+        {
+          "tool_request": {
+            "name": "get_logs",
+            "service": "api",
+            "query": "OOM",
+            "lines": null
+          },
+          "rca": null
+        },
+        {
+          "tool_request": null,
+          "rca": {
+            "root_cause": "Redis reached maxmemory with session:bulk blobs, so every write is rejected.",
+            "explanation": "The api logs `OOM command not allowed when used memory > 'maxmemory'` while writing session:bulk keys; memory used / maxmemory is 1.01.",
+            "confidence": 0.9,
+            "category": "resource_exhaustion",
+            "affected_services": [
+              "redis"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "category": "resource_exhaustion",
+        "service": "redis",
+        "keywords": [
+          [
+            "maxmemory",
+            "out of memory"
+          ]
+        ]
+      },
+      "fixtures": {
+        "logs": {
+          "demo-target-api": [
+            "ERROR OOM command not allowed when used memory > 'maxmemory' (SET session:bulk:199)"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "cases": {
+    "api-crash": {
+      "passed": true,
+      "score": 1.0
+    },
+    "api-error-storm": {
+      "passed": true,
+      "score": 1.0
+    },
+    "api-latency": {
+      "passed": true,
+      "score": 1.0
+    },
+    "api-memory-leak": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug-checkout": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug-delivery": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug-loyalty": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug-order": {
+      "passed": true,
+      "score": 1.0
+    },
+    "code-bug-search": {
+      "passed": true,
+      "score": 1.0
+    },
+    "pg-conn-exhaust": {
+      "passed": true,
+      "score": 1.0
+    },
+    "redis-down": {
+      "passed": true,
+      "score": 1.0
+    },
+    "redis-oom": {
+      "passed": true,
+      "score": 1.0
+    }
+  }
+}

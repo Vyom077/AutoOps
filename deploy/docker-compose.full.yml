@@ -1,0 +1,86 @@
+# Optional monitoring stack on top of the lite install (install.sh --full sets COMPOSE_FILE in .env):
+#   docker compose -f docker-compose.yml -f docker-compose.full.yml up -d
+# Adds Prometheus + Alertmanager + cAdvisor. Postgres and Qdrant servers are opt-in profiles:
+#   COMPOSE_PROFILES=postgres,qdrant   then set AUTOOPS_DATABASE_URL / AUTOOPS_QDRANT_URL (.env.example)
+# Config lives in ./monitoring (edit prometheus.yml to add your own scrape jobs).
+
+services:
+  autoops:
+    environment:
+      AUTOOPS_PROMETHEUS_URL: ${AUTOOPS_PROMETHEUS_URL:-http://prometheus:9090}
+
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    container_name: autoops-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-7d}
+      - --web.enable-lifecycle
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - autoops-prometheus-data:/prometheus
+    ports:
+      - "${AUTOOPS_BIND:-127.0.0.1}:9090:9090"
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.34.2
+    container_name: autoops-alertmanager
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "${AUTOOPS_BIND:-127.0.0.1}:9093:9093"
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: autoops-cadvisor
+    privileged: true
+    # cAdvisor >= 0.52 reads docker containers through containerd. Standard hosts expose it at
+    # /run/containerd/containerd.sock; dockerd-managed containerd (e.g. dind) uses
+    # /var/run/docker/containerd/containerd.sock. Set CADVISOR_CONTAINERD_SOCKET in .env if needed.
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=10s
+      - --containerd=${CADVISOR_CONTAINERD_SOCKET:-/run/containerd/containerd.sock}
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "${AUTOOPS_BIND:-127.0.0.1}:8081:8080"
+    restart: unless-stopped
+
+  # --- optional servers (compose profiles; off unless enabled) ---
+  postgres:
+    profiles: [postgres]
+    image: postgres:18.6-alpine
+    container_name: autoops-postgres
+    environment:
+      POSTGRES_USER: autoops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-autoops}
+      POSTGRES_DB: autoops
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoops -d autoops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - autoops-postgres:/var/lib/postgresql
+    restart: unless-stopped
+
+  qdrant:
+    profiles: [qdrant]
+    image: qdrant/qdrant:v1.20.0
+    container_name: autoops-qdrant
+    volumes:
+      - autoops-qdrant:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  autoops-prometheus-data:
+  autoops-postgres:
+  autoops-qdrant:

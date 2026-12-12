@@ -1,0 +1,13 @@
+name: api-crash
+title: API container crash
+description: >
+  SIGKILLs the demo-target api container (exit code 137, like a segfault or an external kill).
+  Docker emits a `die` event, the shop returns 502s, and Prometheus can no longer scrape the api.
+  Because the kill counts as a manual stop, Docker's restart policy does not bring it back.
+project: demo-target
+expected_alerts: [ServiceDown]
+expected_fix: restart_container   # target: api (start_container also works)
+inject:
+  - { type: kill_container, service: api }
+recover:
+  - { type: start_container, service: api }

@@ -1,0 +1,8 @@
+# Development only: build the lite image from this checkout instead of pulling them.
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.build.yml up -d --build
+# (`make install-lite` does this.) Not shipped to users.
+services:
+  autoops:
+    build:
+      context: ..
+      dockerfile: Dockerfile

@@ -1,0 +1,99 @@
+# Generic alert rules. They rely on `project` and `service` target labels,
+# so they work for every project you add to prometheus.yml.
+#
+# Timings are tuned for a live demo: scrape/eval interval is 10s, so an alert with `for: 20s`
+# fires roughly 20-40s after the failure starts. Every traffic-based rule also requires a minimum
+# request rate so a single failed request in an idle stack never pages anyone.
+#
+# Container crashes/OOM kills/unhealthy healthchecks are detected by AutoOps' Docker events
+# watcher, because cAdvisor drops a container's series the moment it stops.
+groups:
+  - name: availability
+    rules:
+      - alert: ServiceDown
+        expr: up{project!=""} == 0
+        for: 15s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} is unreachable"
+          description: "Prometheus cannot scrape {{ $labels.instance }} (job {{ $labels.job }})."
+
+  - name: application
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum by (project, service) (rate(http_requests_total{status=~"5.."}[1m]))
+              / sum by (project, service) (rate(http_requests_total[1m]))
+          ) > 0.2
+          and sum by (project, service) (rate(http_requests_total[1m])) > 0.2
+        for: 20s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} 5xx error rate above 20%"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last minute."
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (project, service, le) (rate(http_request_duration_seconds_bucket[1m]))
+          ) > 1
+          and sum by (project, service) (rate(http_request_duration_seconds_count[1m])) > 0.2
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} p95 latency above 1s"
+          description: "p95 latency is {{ $value | humanizeDuration }}."
+
+  - name: datastores
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: "postgres is down"
+          description: "postgres-exporter cannot connect to the database."
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: "redis is down"
+          description: "redis-exporter cannot connect to redis."
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_max_bytes > 0 and redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 20s
+        labels: { severity: critical }
+        annotations:
+          summary: "redis memory above 90% of maxmemory"
+          description: "Redis is at {{ $value | humanizePercentage }} of maxmemory; writes will fail under noeviction."
+
+      - alert: PostgresConnectionsHigh
+        expr: |
+          sum by (project, service) (pg_stat_activity_count)
+            / on (project, service) max by (project, service) (pg_settings_max_connections) > 0.8
+        for: 20s
+        labels: { severity: critical }
+        annotations:
+          summary: "postgres connections above 80% of max_connections"
+          description: "{{ $value | humanizePercentage }} of connections are in use."
+
+  - name: containers
+    rules:
+      - alert: ContainerMemoryHigh
+        # project/service labels are copied from the compose labels so AutoOps can route it.
+        expr: |
+          label_replace(label_replace(
+            container_memory_working_set_bytes{container_label_com_docker_compose_project!="", container_label_com_docker_compose_project!="autoops"}
+              / (container_spec_memory_limit_bytes > 0),
+            "project", "$1", "container_label_com_docker_compose_project", "(.+)"),
+            "service", "$1", "container_label_com_docker_compose_service", "(.+)")
+          > 0.9
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: "container {{ $labels.name }} memory above 90% of its limit"
+          description: "Working set is {{ $value | humanizePercentage }} of the limit."

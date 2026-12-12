@@ -1,0 +1,11 @@
+name: code-bug-order
+title: "Code bug: TypeError on an unknown order id"
+description: >
+  Customers open order links that no longer exist. GET /orders/{id} passes the missing row straight to order_view (demo-target/api/app.py), which indexes None: TypeError: 'NoneType' object is not subscriptable, returning 500 instead of 404. Needs a code fix: return 404 for an unknown order.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py (get_order / order_view)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/orders/999999", rps: 8, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR

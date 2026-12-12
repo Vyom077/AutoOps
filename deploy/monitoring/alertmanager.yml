@@ -1,0 +1,18 @@
+# Alertmanager -> AutoOps. Edit and `docker compose restart alertmanager`.
+route:
+  receiver: autoops
+  group_by: [alertname, project, service]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 5m
+
+receivers:
+  - name: autoops
+    webhook_configs:
+      - url: http://autoops:8000/webhooks/alertmanager
+        send_resolved: true
+        # If you set AUTOOPS_WEBHOOK_TOKEN, uncomment and paste the same value:
+        # http_config:
+        #   authorization:
+        #     type: Bearer
+        #     credentials: PASTE_AUTOOPS_WEBHOOK_TOKEN

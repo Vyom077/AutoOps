@@ -1,0 +1,3 @@
+# Keep shell scripts LF so they run in Linux containers and on servers.
+* text=auto
+*.sh text eol=lf

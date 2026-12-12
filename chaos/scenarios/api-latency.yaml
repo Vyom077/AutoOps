@@ -1,0 +1,13 @@
+name: api-latency
+title: API latency spike from a slow report query
+description: >
+  Month-end: the finance dashboard polls GET /reports/sales, which re-aggregates the whole orders
+  table without an index on created_at (1.2-1.8 s per call). The traffic saturates the api's
+  Postgres pool and p95 latency for the whole api climbs above 1 s.
+project: demo-target
+expected_alerts: [HighLatency]
+expected_fix: noop_escalate   # no safe runtime fix; escalate with RCA (long-term: index/cache PR)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/reports/sales?days=30", rps: 4, seconds: 75, concurrency: 32 }
+recover:
+  - { type: sleep, seconds: 1 }   # load stops by itself; latency returns to normal within ~1 min

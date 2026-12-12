@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # --- demo-target project. Add a block like this for each project you onboard. ---
+  - job_name: demo-target-api
+    static_configs:
+      - targets: ["demo-target-api:8000"]
+        labels: { project: demo-target, service: api }
+
+  - job_name: demo-target-postgres
+    static_configs:
+      - targets: ["demo-target-postgres-exporter:9187"]
+        labels: { project: demo-target, service: postgres }
+
+  - job_name: demo-target-redis
+    static_configs:
+      - targets: ["demo-target-redis-exporter:9121"]
+        labels: { project: demo-target, service: redis }

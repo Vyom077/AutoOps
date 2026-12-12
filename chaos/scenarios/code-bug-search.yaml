@@ -1,0 +1,11 @@
+name: code-bug-search
+title: "Code bug: KeyError on product search without min_price"
+description: >
+  The new search box calls GET /products/search?q=... without the optional min_price filter. The handler indexes the query parameters directly (parse_min_price in demo-target/api/app.py), so every search without a price filter raises KeyError and returns 500. Needs a code fix: treat min_price as optional.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py (search_products / parse_min_price)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/products/search?q=mouse", rps: 8, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR

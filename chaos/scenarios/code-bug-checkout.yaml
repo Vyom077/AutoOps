@@ -1,0 +1,11 @@
+name: code-bug-checkout
+title: "Code bug: TypeError when the checkout sends qty"
+description: >
+  The checkout page now sends ?qty=3. The query string is a str and shipping_cost compares it with the number 10 (demo-target/api/app.py): TypeError: '>' not supported between instances of 'str' and 'int'. Needs a code fix: convert qty to int first.
+project: demo-target
+expected_alerts: [HighErrorRate]
+expected_fix: open_pull_request   # target: api; patch demo-target/api/app.py (checkout_preview / shipping_cost)
+inject:
+  - { type: http_load, url: "http://demo-target-api:8000/checkout/preview?product_id=1&qty=3", rps: 8, seconds: 80 }
+recover:
+  - { type: sleep, seconds: 1 }   # traffic stops by itself; the real fix is the PR
