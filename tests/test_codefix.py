@@ -155,9 +155,7 @@ async def test_code_bug_opens_a_fix_pull_request(harness_factory):
         assert "#7" in action["result"]
         # the bug is still live until a human merges: not "resolved", no fake recovery time
         assert d["status"] == "escalated" and d["resolved_by"] is None
-        assert (
-            d["labels"]["pull_request"] == "https://github.com/Vyom077/autoops/pull/7"
-        )
+        assert d["labels"]["pull_request"] == "https://github.com/Vyom077/autoops/pull/7"
         handoff = next(s for s in d["steps"] if "Handed to a human" in s["title"])
         assert "pull/7" in handoff["summary"] and "does not mark" in handoff["summary"]
         assert not [s for s in d["steps"] if s["agent"] == "verifier"]
