@@ -1,7 +1,7 @@
 "use client";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Network, Sparkles, SearchX } from "lucide-react";
+import { Network, Hand, SearchX } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IncidentHeader } from "@/components/incident/incident-header";
@@ -52,7 +52,7 @@ function Incident({ id }: { id: string }) {
       {awaiting.length > 0 && (
         <Card className="overflow-hidden border-warning/50 bg-gradient-to-r from-warning/[0.09] to-transparent">
           <div className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold text-warning">
-            <Sparkles className="size-4" /> AutoOps needs your approval to continue
+            <Hand className="size-4" /> AutoOps needs your approval to continue
           </div>
           <div className={`grid gap-3 p-4 pt-2.5 ${awaiting.length > 1 ? "xl:grid-cols-2" : ""}`}>
             {awaiting.map((a) => (

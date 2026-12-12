@@ -1,7 +1,7 @@
 # AutoOps v2: easy install, data stays inside
 
-The contract shared by everyone building v2 (backend core, security, dashboard, packaging). Change
-it only together. v1 is frozen on the `v1` branch (`v1.0.0`).
+The design of version 2: its goals, environment variables, endpoints and security rules. The test
+suite checks that every setting is listed here. Version 1 is kept on the `v1` branch.
 
 ## Goals (in priority order)
 

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowUpRight, Bot, CheckCircle2, ChevronDown, Cpu, Gem, Loader2, Sparkles, XCircle, Zap } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Bot, CheckCircle2, ChevronDown, Cpu, Gem, Loader2, BrainCircuit, XCircle, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { PRESETS, PROVIDER_META, PROVIDER_ORDER, ROLES, ROLE_INFO, SUGGESTED_EMB
 import { cn } from "@/lib/utils";
 import type { LlmRole, LlmTestResult, ProviderId, Settings } from "@/lib/types";
 
-const ICON: Record<ProviderId, typeof Bot> = { openai: Cpu, anthropic: Sparkles, gemini: Gem };
+const ICON: Record<ProviderId, typeof Bot> = { openai: Cpu, anthropic: BrainCircuit, gemini: Gem };
 
 /** key drafts: undefined = keep, "" = clear, text = replace (written by the user this session) */
 export type KeyDrafts = Partial<Record<ProviderId, string>>;

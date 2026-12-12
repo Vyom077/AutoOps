@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. A short, honest guide.
+Thanks for helping. Please also read the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Set up
 

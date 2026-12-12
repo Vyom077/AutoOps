@@ -1,11 +1,25 @@
-# AutoOps
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img alt="AutoOps" src="docs/brand/logo-light.svg" width="260">
+  </picture>
+</p>
 
-**A self-hosted AI on-call engineer for Docker-based projects.** AutoOps watches your stack,
-detects incidents before you do, finds the root cause from logs, metrics, past incidents and your
-codebase, and fixes it: automatically for Level-1 issues, with one click for riskier ones, and
-through a pull request for code bugs.
+<p align="center"><b>A self-hosted AI on-call engineer for Docker-based projects.</b><br>
+It detects incidents, finds the root cause, proposes a fix and checks that the fix worked.</p>
 
-![Incident page: agent graph, live timeline, root cause, plan, verified fix](docs/screenshots/03-incident-detail.png)
+<p align="center">
+  <a href="https://github.com/Vyom077/autoops/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Vyom077/autoops/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-0d9488"></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-0d9488">
+</p>
+
+![An incident waiting for approval: agent graph and the proposed fix](docs/screenshots/03-incident-detail.png)
+
+- **Finds the cause** from logs, metrics, recent changes, past incidents and your code.
+- **Fixes with guardrails:** low-risk actions can run by themselves, riskier ones wait for you, code bugs become a pull request.
+- **Shows its work:** every AI diagnosis is graded, and every incident is one trace in [Langfuse](#agent-evaluation-and-observability).
+- **Light:** one process and SQLite. OpenAI, Claude, Gemini, a local model, or no model at all.
 
 - [docs/INSTALL.md](docs/INSTALL.md): **the install**, existing Prometheus/Alertmanager, local models, exposing it, upgrade
 - [docs/DESIGN_V2.md](docs/DESIGN_V2.md): the v2 contract (env vars, endpoints, security rules)
@@ -145,7 +159,7 @@ Then **Chaos Lab → Run**, or `make chaos SCENARIO=redis-oom`. The six seeded c
 
 ## Screenshots
 
-Live data from the running stack, not mock-ups.
+Shown with the dashboard's built-in demo data.
 
 | | |
 |---|---|
@@ -266,6 +280,9 @@ a heavily paraphrased answer, and a passing score does not prove the diagnosis i
 - **Company or customer logs?** Use Local, unless your organisation approves cloud storage.
 - Switching is a few lines in `.env` ([steps](docs/OBSERVABILITY.md)). Old traces stay where they were sent.
 - Your LLM provider receives the prompts in all three cases. Tracing does not change that.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). To help out, see [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Development
 

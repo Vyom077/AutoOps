@@ -23,7 +23,7 @@ import {
   RefreshCw,
   Rocket,
   ShieldCheck,
-  Sparkles,
+  ListPlus,
   Trash2,
   Wrench,
   XCircle,
@@ -452,7 +452,7 @@ export function AddProjectWizard() {
                         size="sm"
                         onClick={() => setRows(rows.map((r) => (r.health.trim() ? r : { ...r, health: suggestHealthUrl(r.container, r.type) ?? "" })))}
                       >
-                        <Sparkles /> Fill suggested health URLs
+                        <ListPlus /> Fill suggested health URLs
                       </Button>
                     )}
                   </div>

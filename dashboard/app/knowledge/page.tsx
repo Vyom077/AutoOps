@@ -1,7 +1,7 @@
 "use client";
 import { useDeferredValue, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Plus, Search, Sparkles } from "lucide-react";
+import { BookOpen, Plus, Search, ScanSearch } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
@@ -83,7 +83,7 @@ export default function KnowledgePage() {
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center gap-2 border-b p-3">
           <div className="relative min-w-60 flex-1">
-            {semantic ? <Sparkles className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-primary" /> : <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />}
+            {semantic ? <ScanSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-primary" /> : <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />}
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -94,7 +94,7 @@ export default function KnowledgePage() {
           <Tabs value={mode} onValueChange={(v) => setMode(v as typeof mode)}>
             <TabsList className="h-8">
               <TabsTrigger value="semantic">
-                <Sparkles /> Semantic
+                <ScanSearch /> Semantic
               </TabsTrigger>
               <TabsTrigger value="keyword">Keyword</TabsTrigger>
             </TabsList>
@@ -124,7 +124,7 @@ export default function KnowledgePage() {
               })}
             </div>
           ) : (
-            <EmptyState icon={Sparkles} title="No similar postmortems" description="Nothing in the knowledge base is semantically close to that description." />
+            <EmptyState icon={ScanSearch} title="No similar postmortems" description="Nothing in the knowledge base is semantically close to that description." />
           )
         ) : all.data?.length ? (
           <div className="divide-y">

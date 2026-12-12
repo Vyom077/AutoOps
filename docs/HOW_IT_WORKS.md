@@ -239,7 +239,7 @@ Run these in the folder you cloned (`autoops`).
 | `make chaos-list` | Lists failure scenarios. | |
 | `make chaos SCENARIO=redis-oom` | Breaks the demo shop on purpose (from the terminal; the Chaos Lab page does the same with a button). | Testing. |
 | `make recover SCENARIO=redis-oom` | Undoes that failure. | |
-| `sh scripts/set-owner.sh OWNER [REPO]` | Re-points all install URLs / image names to a new GitHub account (see [MOVING_THE_REPO.md](MOVING_THE_REPO.md)). | Moving the repo. |
+| `sh scripts/set-owner.sh OWNER [REPO]` | Re-points all install URLs / image names to a new GitHub account. | Moving the repo. |
 | `make rearm-bugs` | Puts the 6 seeded code bugs back in the demo shop (commits to `main`, rebuilds the demo API). | After you merged a fix PR and want to test again. |
 | `make status` | Containers, health, firing alerts. | Quick check. |
 | `make test` / `make lint` | Runs the automated tests / style check. | Developers. |
@@ -329,7 +329,7 @@ or `auto`. The **Data & privacy** page lists every outbound call.
 | `chaos/` | The failure scenarios |
 | `docs/` | These documents |
 
-More: [GIT_HOSTS.md](GIT_HOSTS.md) · [DEPLOY.md](DEPLOY.md) · [MOVING_THE_REPO.md](MOVING_THE_REPO.md) · [INSTALL.md](INSTALL.md) · [API.md](API.md)
+More: [GIT_HOSTS.md](GIT_HOSTS.md) · [DEPLOY.md](DEPLOY.md) · [INSTALL.md](INSTALL.md) · [API.md](API.md)
 
 ---
 

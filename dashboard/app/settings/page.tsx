@@ -20,7 +20,7 @@ import {
   Zap,
   Eye,
   Ban,
-  Sparkles,
+  Shuffle,
   Server,
   ShieldCheck,
   ArrowUpRight,
@@ -124,7 +124,7 @@ function ModeCard({ mode, current, onSelect }: { mode: Mode; current: Mode; onSe
 }
 
 const LLM_MODES: { mode: LlmMode; title: string; icon: typeof Bot; text: string }[] = [
-  { mode: "auto", title: "Auto", icon: Sparkles, text: "Use the hosted providers you add keys for; with no key, stay rule-based." },
+  { mode: "auto", title: "Auto", icon: Shuffle, text: "Use the hosted providers you add keys for; with no key, stay rule-based." },
   { mode: "off", title: "Off", icon: Ban, text: "Rule-based diagnosis. Nothing leaves your network." },
   { mode: "openai", title: "Hosted", icon: Cpu, text: "Redacted excerpts go to the providers you add: OpenAI, Anthropic (Claude) or Google Gemini." },
   { mode: "local", title: "Local model", icon: Server, text: "A model server inside your network (vLLM, Ollama, LM Studio…)." },

@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight, GitMerge, GitPullRequest, Globe, MessageSquare, Radio, Sparkles } from "lucide-react";
+import { ArrowUpRight, GitMerge, GitPullRequest, Globe, MessageSquare, Radio, Cpu } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EgressDestination } from "@/lib/types";
 
-const DEST_ICON = { llm: Sparkles, anthropic: Sparkles, gemini: Sparkles, github: GitPullRequest, gitlab: GitMerge, slack: MessageSquare } as const;
+const DEST_ICON = { llm: Cpu, anthropic: Cpu, gemini: Cpu, github: GitPullRequest, gitlab: GitMerge, slack: MessageSquare } as const;
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (

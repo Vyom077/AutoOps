@@ -70,7 +70,6 @@ function LoginForm() {
 
   return (
     <div className="relative flex min-h-svh items-center justify-center px-4 py-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)]" />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <Logo />

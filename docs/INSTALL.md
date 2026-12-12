@@ -82,7 +82,7 @@ Pass them after `sh -s --`, for example
 
 Tokens for code-fix pull requests (GitHub) and merge requests (GitLab, gitlab.com or self-hosted) are
 best added in the dashboard (Settings → Integrations); see [GIT_HOSTS.md](GIT_HOSTS.md).
-To publish this repository under another account: [MOVING_THE_REPO.md](MOVING_THE_REPO.md).
+To publish this repository under another account, run `sh scripts/set-owner.sh OWNER [REPO]`.
 
 Environment: `AUTOOPS_RAW_URL` (mirror of the repository's raw files), `AUTOOPS_DIR`,
 `AUTOOPS_WAIT_SECONDS`, `GITHUB_TOKEN` (see private registries).

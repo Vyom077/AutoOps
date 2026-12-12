@@ -45,7 +45,7 @@ export function ModeSwitch({ size = "sm", className }: { size?: "sm" | "lg"; cla
                 size === "lg" ? "px-4 text-sm" : "px-2.5 text-xs",
                 active
                   ? auto
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-background text-foreground shadow-sm dark:bg-input/60"
                   : "text-muted-foreground hover:text-foreground",
               )}

@@ -14,7 +14,6 @@ const STEPS = [
 export function FirstRun() {
   return (
     <Card className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_20%_0%,color-mix(in_oklab,var(--primary)_12%,transparent),transparent)]" />
       <div className="relative px-6 py-10 sm:px-10 sm:py-12">
         <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
           <ShieldCheck className="size-6" />
