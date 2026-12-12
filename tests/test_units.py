@@ -299,8 +299,8 @@ async def test_open_pull_request_via_github(demo):
         demo,
     )
     assert r.ok and "#7" in r.message
-    assert ("POST", "/repos/datascience-spec/autoops-vyom/git/refs") in seen
-    assert ("PUT", "/repos/datascience-spec/autoops-vyom/contents/a.py") in seen
+    assert ("POST", "/repos/Vyom077/autoops/git/refs") in seen
+    assert ("PUT", "/repos/Vyom077/autoops/contents/a.py") in seen
 
 
 def test_parse_repo():

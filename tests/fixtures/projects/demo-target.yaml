@@ -52,5 +52,5 @@ remediation:
   - { action: noop_escalate, targets: [api, web, postgres, redis, qdrant], approval: auto }
 
 repository:
-  url: https://github.com/datascience-spec/autoops-vyom
+  url: https://github.com/Vyom077/autoops
   default_branch: main

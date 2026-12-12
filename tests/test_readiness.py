@@ -8,7 +8,7 @@ import httpx
 from tests.conftest import wait_for
 from tests.fakes import FakeDocker
 
-REPO_API = "https://api.github.com/repos/datascience-spec/autoops-vyom"
+REPO_API = "https://api.github.com/repos/Vyom077/autoops"
 API_URL = "http://demo-target-api:8000/health"
 TRACE = ['  File "/app/app.py", line 3, in handler', "ValueError: boom"]
 TREE = {"tree": [{"type": "blob", "path": "api/app.py"}, {"type": "blob", "path": "README.md"}]}
@@ -18,7 +18,7 @@ READY = {"log_watch_enabled": True, "log_watch_interval_seconds": 1000, "github_
 
 def github(h, *, repo=True, branch=True, tree=None) -> None:
     def route(request: httpx.Request) -> httpx.Response:
-        path = request.url.path.removeprefix("/repos/datascience-spec/autoops-vyom")
+        path = request.url.path.removeprefix("/repos/Vyom077/autoops")
         if not repo:
             return httpx.Response(404, json={"message": "Not Found"})
         if path == "":

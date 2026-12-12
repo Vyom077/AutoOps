@@ -363,7 +363,7 @@ def test_lite_compose_shape():
         assert "healthcheck" in svc
         for p in svc["ports"]:
             assert str(p).startswith("${AUTOOPS_BIND:-127.0.0.1}:"), p
-    assert "ghcr.io/datascience-spec/autoops-vyom" in api["image"]
+    assert "ghcr.io/vyom077/autoops" in api["image"]
     assert api["image"].endswith(":${AUTOOPS_VERSION:-latest}")
     assert "build" not in api
     body = "\n".join(

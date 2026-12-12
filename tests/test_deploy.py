@@ -18,11 +18,11 @@ from autoops.db import Incident
 from autoops.tools.archive import ArchiveError, build_context, has_file
 from tests.fakes import FakeOpenAI
 
-REPO = "https://api.github.com/repos/datascience-spec/autoops-vyom"
+REPO = "https://api.github.com/repos/Vyom077/autoops"
 SHA = "abc1234def5678abc1234def5678abc1234def56"
 
 
-def make_tar(files: dict[str, str], top: str = "datascience-spec-autoops-vyom-abc1234") -> bytes:
+def make_tar(files: dict[str, str], top: str = "Vyom077-autoops-abc1234") -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         root = tarfile.TarInfo(top)
@@ -48,7 +48,7 @@ def github_deploy_routes(h, *, merged=True, archive=None, archive_status=200, ca
     calls = calls if calls is not None else []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        path = request.url.path.removeprefix("/repos/datascience-spec/autoops-vyom")
+        path = request.url.path.removeprefix("/repos/Vyom077/autoops")
         calls.append((request.method, path))
         if path.startswith("/pulls/"):
             return httpx.Response(
@@ -90,7 +90,7 @@ async def setup(
     calls = github_deploy_routes(h, merged=merged, **routes)
     h.docker.containers["demo-target-api"].image_id = "sha256:old1"  # what runs today
     labels = {
-        "pull_request": "https://github.com/datascience-spec/autoops-vyom/pull/7",
+        "pull_request": "https://github.com/Vyom077/autoops/pull/7",
         "pr_state": "merged" if merged else "open",
     }
     if merged:

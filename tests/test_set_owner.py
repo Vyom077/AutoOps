@@ -39,7 +39,7 @@ def test_set_owner_rewrites_references(tmp_path):
         for p in tmp_path.rglob("*")
         if p.is_file() and p.name != "set-owner.sh" and "node_modules" not in p.parts
     )
-    assert "datascience-spec" not in text
+    assert "Vyom077" not in text
     assert "ghcr.io/acme-corp/ops-bot" in text  # GHCR needs lower case
     assert "raw.githubusercontent.com/Acme-Corp/Ops-Bot/main/install.sh" in text
     compose = (tmp_path / "deploy/docker-compose.yml").read_text()

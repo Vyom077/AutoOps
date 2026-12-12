@@ -14,7 +14,7 @@ from autoops.triage_agent.agent import AgentTurn, FinalRCA, ToolRequest
 from tests.fakes import FakeOpenAI
 from tests.test_graph import fire
 
-REPO_API = "https://api.github.com/repos/datascience-spec/autoops-vyom"
+REPO_API = "https://api.github.com/repos/Vyom077/autoops"
 SOURCE = "def cart_summary(items):\n    return total / len(items)\n"
 FIXED = "def cart_summary(items):\n    return total / len(items) if items else 0\n"
 TRACE = [
@@ -66,7 +66,7 @@ def github(
     """Route the GitHub API calls of the fake HTTP layer."""
 
     def handler(request: httpx.Request) -> httpx.Response:
-        path = request.url.path.removeprefix("/repos/datascience-spec/autoops-vyom")
+        path = request.url.path.removeprefix("/repos/Vyom077/autoops")
         if status >= 400:
             return httpx.Response(status, json={"message": "Bad credentials"})
         if path == "":
@@ -107,7 +107,7 @@ def github(
                 201,
                 json={
                     "number": 7,
-                    "html_url": "https://github.com/datascience-spec/autoops-vyom/pull/7",
+                    "html_url": "https://github.com/Vyom077/autoops/pull/7",
                 },
             )
         return httpx.Response(201, json={})
@@ -156,7 +156,7 @@ async def test_code_bug_opens_a_fix_pull_request(harness_factory):
         # the bug is still live until a human merges: not "resolved", no fake recovery time
         assert d["status"] == "escalated" and d["resolved_by"] is None
         assert (
-            d["labels"]["pull_request"] == "https://github.com/datascience-spec/autoops-vyom/pull/7"
+            d["labels"]["pull_request"] == "https://github.com/Vyom077/autoops/pull/7"
         )
         handoff = next(s for s in d["steps"] if "Handed to a human" in s["title"])
         assert "pull/7" in handoff["summary"] and "does not mark" in handoff["summary"]

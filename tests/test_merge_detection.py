@@ -11,7 +11,7 @@ from tests.fakes import FakeOpenAI
 from tests.test_codefix import responder
 from tests.test_pr_watcher import handed_off
 
-PR_URL = "https://github.com/datascience-spec/autoops-vyom/pull/7"
+PR_URL = "https://github.com/Vyom077/autoops/pull/7"
 
 
 def sign(secret: str, body: bytes) -> str:

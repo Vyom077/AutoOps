@@ -7,8 +7,8 @@
 # docs and demo data. It changes files only; it never touches git, remotes or the network.
 set -eu
 
-OLD_OWNER="datascience-spec"
-OLD_REPO="autoops-vyom"
+OLD_OWNER="Vyom077"
+OLD_REPO="autoops"
 
 DRY=0
 NEW_OWNER=""
