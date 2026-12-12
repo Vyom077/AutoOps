@@ -205,8 +205,16 @@ class IncidentRunner:
             session_id=incident["id"],
             seed=f"{incident['id']}:{run}",
             metadata={"incident_id": incident["id"], "run": run},
-        ):
-            await self.graph.ainvoke(graph_input, config)
+            input={k: incident.get(k) for k in ("alert_name", "service", "severity", "summary")},
+        ) as span:
+            state = await self.graph.ainvoke(graph_input, config) or {}
+            rca = state.get("rca") or {}
+            span.update(
+                output={
+                    "root_cause": rca.get("root_cause"),
+                    "outcome": state.get("outcome") or "waiting for human approval",
+                }
+            )
 
     def _spawn(
         self,

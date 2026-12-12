@@ -12,6 +12,79 @@ through a pull request for code bugs.
 - [docs/ONBOARDING.md](docs/ONBOARDING.md): the v1 / demo-stack flow
 - [docs/LLM_PROVIDERS.md](docs/LLM_PROVIDERS.md) and [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): model keys and tracing
 - [docs/API.md](docs/API.md): the API contract between the backend and the dashboard
+- [Agent evaluation and observability](#agent-evaluation-and-observability): quality checks, traces, Cloud or local
+
+## Agent evaluation and observability
+
+An AI that can act on your servers has to show its work and be checked. Both are built into
+AutoOps: every diagnosis is graded before anything is proposed, and every incident can be replayed
+step by step in [Langfuse](https://langfuse.com).
+
+### The trace: one tree per incident
+
+![Langfuse trace of one incident: every graph step, the agent's model and tool calls, the quality score](docs/screenshots/11-langfuse-trace.png)
+
+*A sample trace with demo data and a stand-in model, so the timings and token counts are not real.*
+
+```
+incident: RedisMemoryHigh on redis          score: deterministic 1.00
+├─ triage
+├─ logs · metrics · changes · knowledge     (run in parallel)
+├─ rca
+│   └─ triage.diagnose                      the diagnosis agent
+│        ├─ llm.reasoning                   "I need the logs"
+│        ├─ tool.get_logs                   read-only lookup
+│        └─ llm.reasoning                   root cause
+├─ planner
+│   └─ llm.reasoning                        picks from the allowlist
+├─ policy
+└─ approval                                 waits for you
+
+incident: RedisMemoryHigh on redis          same trace, after you approve
+├─ approval
+├─ executor
+├─ verifier
+└─ resolve
+     └─ llm.fast                            writes the postmortem
+```
+
+Open any step to see what went in, what came out, how long it took and how many tokens it used.
+Secrets and personal data are redacted before a trace is sent ([what leaves the machine](docs/OBSERVABILITY.md#what-leaves-the-machine)).
+
+### Evaluation: how a diagnosis is checked
+
+| Check | When | What it does |
+|---|---|---|
+| Rule-based score | every AI diagnosis | Is the service real? Do the quoted errors and numbers appear in the evidence? Is confidence reasonable? Below `AUTOOPS_EVAL_THRESHOLD` (0.7), **no action is proposed** and a human takes over |
+| LLM judge (optional) | in the background, `AUTOOPS_EVAL_JUDGE=true` | A second score from a model. It never blocks or approves anything |
+| Regression gate | in CI | 13 cases, one per chaos scenario; the build fails if a case that passed before now fails |
+
+The score is shown on the incident page, saved in the database and attached to the trace.
+
+```bash
+# offline: replays recorded model answers, so it tests the agent loop and grading, not the model
+uv run python -m autoops.triage_agent.evals.run_ci_eval --offline-mock
+# live: asks your configured model (uses your API quota)
+uv run python -m autoops.triage_agent.evals.run_ci_eval
+```
+
+The rule-based score compares words and citations. It catches invented details, but it can misjudge
+a heavily paraphrased answer, and a passing score does not prove the diagnosis is right.
+
+### Langfuse Cloud or local?
+
+| | **Cloud** | **Local (self-hosted)** | **Off** (default) |
+|---|---|---|---|
+| Choose it when | your machine is small, or you want to start in minutes | logs must not leave your machine or country | you don't need traces |
+| Extra RAM | only the SDK inside AutoOps | about 3–4 GB (six containers) | none |
+| Setup | sign up, create two keys | Docker, one script, one `compose up` | nothing |
+| Where trace data lives | Langfuse's servers, in the region you pick | your own disk | nowhere |
+| Upkeep | none | you update, back up and free disk space | none |
+
+- **Not sure?** Start with Cloud for demo or personal projects.
+- **Company or customer logs?** Use Local, unless your organisation approves cloud storage.
+- Switching is a few lines in `.env` ([steps](docs/OBSERVABILITY.md)). Old traces stay where they were sent.
+- Your LLM provider receives the prompts in all three cases. Tracing does not change that.
 
 ## Quickstart (from a checkout, no Docker build)
 
@@ -62,8 +135,8 @@ interfaces.)
 - **RAM:** about 170 MB was measured on Windows with Docker monitoring and the LLM **off**. It has
   not been measured with them on.
 - The **Docker image build** of the current single-container layout has not been run.
-- The **local Langfuse** containers have not been run. Expect them to need several GB of RAM (an
-  estimate); Cloud or off need no extra containers.
+- The bundled **local Langfuse** compose file has not been started, and **Langfuse Cloud** has not
+  received data. Traces were checked against a separately installed self-hosted Langfuse.
 
 ## How it works
 

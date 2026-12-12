@@ -129,6 +129,7 @@ class Tracer:
         session_id: str | None = None,
         metadata: Any = None,
         seed: str | None = None,
+        input: Any = None,  # noqa: A002
     ) -> Iterator[Span]:
         """A new trace, or just a child step when one is already open. Traces started with the
         same ``seed`` share one trace id (an incident paused for approval continues its tree)."""
@@ -142,6 +143,7 @@ class Tracer:
                 root=root,
                 seed=seed if root else None,
                 metadata=metadata,
+                input=input,
             ) as s:
                 yield s
         finally:
